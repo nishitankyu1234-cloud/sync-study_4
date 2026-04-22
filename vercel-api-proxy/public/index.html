@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Key Rotation Demo</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 2rem; max-width: 600px; margin: 0 auto; background-color: #f9fafb; color: #111827; }
+    h1 { font-size: 1.5rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
+    .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-top: 1.5rem; }
+    button { background-color: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: background-color 0.2s; }
+    button:hover { background-color: #1d4ed8; }
+    pre { background-color: #1f2937; color: #f3f4f6; padding: 1rem; border-radius: 6px; overflow-x: auto; margin-top: 1rem; }
+    .warning { background-color: #fef2f2; color: #991b1b; padding: 1rem; border-radius: 6px; border-left: 4px solid #ef4444; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+
+  <h1>APIキー保護＆ローテーション テスト</h1>
+  
+  <div class="warning">
+    <strong>重要:</strong> ブラウザのNetworkタブを開いて確認してください。リクエストのURLやレスポンスに、実際のAPIキーが一切含まれていないことがわかります。
+  </div>
+
+  <div class="card">
+    <p>以下のボタンを押すと、バックエンド（Vercel）を経由してAPIリクエストを行います。毎回5つのキーの中からランダムで1つが選択されます。</p>
+    <button id="fetchBtn">APIリクエストを送信する</button>
+    
+    <div id="result" style="display: none;">
+      <h3>サーバーからのレスポンス:</h3>
+      <pre id="output"></pre>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('fetchBtn').addEventListener('click', async () => {
+      const output = document.getElementById('output');
+      const resultDiv = document.getElementById('result');
+      
+      output.textContent = 'リクエスト中...';
+      resultDiv.style.display = 'block';
+
+      try {
+        // フロントエンドからは /api/google を叩くだけ。キーは一切送信しない。
+        const response = await fetch('/api/google?query=test_from_frontend');
+        const data = await response.json();
+        
+        // レスポンスを整形して表示
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        output.textContent = `エラーが発生しました: ${error.message}`;
+      }
+    });
+  </script>
+
+</body>
+</html>
